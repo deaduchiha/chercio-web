@@ -11,7 +11,10 @@
 	],
 	"main": "@tanstack/react-start/server-entry",
 	"observability": {
-		"enabled": true
+		"enabled": true,
+		"traces": {
+			"enabled": true
+		}
 	},
 	"upload_source_maps": true
 	/**

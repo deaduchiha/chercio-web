@@ -1,17 +1,137 @@
-
 @import "tailwindcss";
 
-* {
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #09090b;
+  --surface: #111114;
+  --surface-hover: #1c1c21;
+  --elevated: #16161a;
+  --border: #26262c;
+  --divider: #1e1e24;
+  --text: #fafafa;
+  --muted: #94949e;
+  --accent-fill: #fafafa;
+  --accent-hover: #e4e4e7;
+  --accent-text: #09090b;
+  --brand-spark: #ff4d2e;
+  --blue: #6ea8fe;
+  --red: #f0717e;
+  --creator-mark: #b6d6ad;
+  --font-sans: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #f7f7f8;
+  --surface-hover: #ededf0;
+  --elevated: #ffffff;
+  --border: #e4e4e7;
+  --divider: #ededf0;
+  --text: #09090b;
+  --muted: #64646e;
+  --accent-fill: #09090b;
+  --accent-hover: #27272a;
+  --accent-text: #ffffff;
+  --brand-spark: #d93016;
+  --blue: #2563eb;
+  --red: #c92a42;
+  --creator-mark: #36573e;
+}
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
-html,
-body,
+html {
+  min-height: 100%;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  min-height: 100%;
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+}
+
 #app {
   min-height: 100%;
 }
 
-body {
-  margin: 0;
+code,
+pre,
+.font-mono {
+  font-family: var(--font-mono);
 }
 
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.625rem 1rem;
+  border-radius: 0.5rem;
+  background-color: var(--accent-fill);
+  color: var(--accent-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+section[id],
+div[id="features"],
+div[id="downloads"],
+div[id="faq"] {
+  scroll-margin-top: 5rem;
+}
+
+details > summary {
+  list-style: none;
+}
+
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+details[open] .faq-chevron {
+  transform: rotate(180deg);
+}
+
+.faq-chevron {
+  transition: transform 150ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
