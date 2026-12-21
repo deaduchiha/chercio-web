@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, createFileRoute } from '@tanstack/react-router'
+import { Link, createFileRoute, useLoaderData } from '@tanstack/react-router'
 
 import { AppPreview } from '#/components/AppPreview'
 import {
@@ -18,124 +18,14 @@ import { detectPlatform } from '#/lib/os'
 import type { DetectedPlatform } from '#/lib/os'
 import {
   RELEASES_FALLBACK_URL,
-  createFallbackRelease,
   formatBytes,
   formatReleaseDate,
-  loadLatestRelease,
+  formatShortSha256,
 } from '#/lib/releases'
-import type { LatestRelease } from '#/lib/releases'
 
 export const Route = createFileRoute('/')({
   component: HomePage,
 })
-
-const TRUST_PILLS = [
-  'Native Rust & GPUI',
-  'No account required',
-  'No overlays or auto-lock',
-  'Patch 16.24.1',
-]
-
-const FEATURES = [
-  {
-    icon: LayersIcon,
-    title: 'Draft Lab (173 Champions)',
-    subtitle: 'Offline-first 5v5 draft board & composition analyzer',
-    points: [
-      'Blue vs. Red 5v5 draft board with 10 ban slots, undo/reset, and instant keyboard search.',
-      'Real-time composition analyzer: AD/AP/Hybrid damage split, frontline, engage, peel, hard CC, waveclear, power curve, archetype detection, and gap warnings.',
-      'Smart filters: Best fit, Safe blind, Need AP, Need engage, Tank shred, and My pool.',
-      'Side-by-side champion comparison, comp-impact preview, gameplan summary, and ban advisor.',
-    ],
-  },
-  {
-    icon: CpuIcon,
-    title: 'Match Build & Runes Optimizer',
-    subtitle: 'Verified against Patch 16.24.1 item & rune catalogs',
-    points: [
-      'Both-teams-aware recommendations tailored to your exact champion, role, allies, and enemy threats.',
-      'Role-accurate starters (Jungle pets, Support World Atlas, lane starters), reactive boots, core items (1–2), early component alerts, situational slots (3–5), and swaps.',
-      'Includes skill order (Lv 1–3 + max order), alternate playstyle variants for flex champs, summoner spells, full rune page + stat shards, and one-click Copy build.',
-    ],
-  },
-  {
-    icon: TerminalIcon,
-    title: 'Player Lookup & Match History',
-    subtitle: 'Across 15 League platforms worldwide',
-    points: [
-      'Search any Riot ID (Name#TAG) across Europe & ME, Americas, and Asia & Pacific servers.',
-      'Ranked Solo/Duo & Flex cards, role distribution, recent form, champion pool breakdown, and pinned Favorite players.',
-      'Expand any match for a full 10-player scoreboard with damage leaders, KDA, CS, vision, gold, and team objectives (towers, dragons, barons).',
-      'Connects directly to Draft Lab via My pool with local disk and Cloudflare edge caching to respect Riot rate limits.',
-    ],
-  },
-  {
-    icon: RadioIcon,
-    title: 'Opt-In Read-Only League Client Sync',
-    subtitle: 'Off by default · Settings → League Client → Live sync',
-    points: [
-      'Reads only the local Champ Select session (GET /lol-champ-select/v1/session) to mirror your side, role, picks, bans, and active build champion live.',
-      'Strictly compliant: zero auto-pick, zero auto-ban, zero auto-lock, zero in-game overlays, and zero hidden lobby teammate or enemy scouting.',
-    ],
-  },
-]
-
-const HOW_IT_WORKS = [
-  {
-    step: '01',
-    title: 'Offline-First Engine',
-    description:
-      'All 173 champions, composition rules, draft filters, and verified Patch 16.24.1 item and rune catalogs run natively in Rust & GPUI on your machine with zero login required.',
-  },
-  {
-    step: '02',
-    title: 'Private Proxy Architecture',
-    description:
-      'Optional Player Lookup and Meta Build Sync route through a private Cloudflare Worker proxy with edge and local disk caching. The desktop binary never ships a Riot API key.',
-  },
-  {
-    step: '03',
-    title: 'Riot Policy Aligned',
-    description:
-      'No overlays, memory hooks, automation, or anonymized lobby scouting. Optional LCU live sync is opt-in and strictly read-only on Champ Select picks, bans, and roles.',
-    link: { to: '/compliance' as const, label: 'Read Fair Play & API Compliance' },
-  },
-]
-
-const FAQ_ITEMS = [
-  {
-    question: 'Does Chercio auto-pick, auto-ban, or use overlays?',
-    answer:
-      'No. Chercio is strictly manual and read-only. It never clicks for you, never locks champions or bans, never injects into the game client, and never draws in-game overlays.',
-  },
-  {
-    question: 'Is my Riot account login required?',
-    answer:
-      'No. Draft Lab and the bundled Patch 16.24.1 catalog work completely offline with zero account or login required. Player Lookup only asks for a public Riot ID (Name#TAG) when you choose to search one.',
-  },
-  {
-    question: 'Why does macOS Gatekeeper or Windows SmartScreen warn on first launch?',
-    answer:
-      'Chercio builds are currently unsigned open-source binaries, so operating systems show a standard first-launch prompt. On macOS: right-click Chercio.app → Open (or run `xattr -cr /Applications/Chercio.app` in Terminal). On Windows: click More info → Run anyway.',
-    commands: [
-      { label: 'macOS Terminal (optional)', cmd: 'xattr -cr /Applications/Chercio.app' },
-    ],
-  },
-  {
-    question: 'How do I verify my download?',
-    answer:
-      'Download SHA256SUMS.txt from the same release on GitHub and compare it with your file’s checksum using shasum on macOS or Get-FileHash in PowerShell on Windows.',
-    commands: [
-      { label: 'macOS', cmd: 'shasum -a 256 Chercio-*.dmg' },
-      { label: 'Windows PowerShell', cmd: 'Get-FileHash -Algorithm SHA256 .\\Chercio-*.exe' },
-    ],
-  },
-  {
-    question: 'Can Chercio reveal hidden teammates in Ranked Champ Select?',
-    answer:
-      'Never. The optional read-only LCU sync only reads champion picks, bans, side, and role from /lol-champ-select/v1/session in memory and ignores all player identity fields.',
-  },
-]
 
 function CopyCommandButton({ command, label }: { command: string; label: string }) {
   const [copied, setCopied] = useState(false)
@@ -173,30 +63,156 @@ function CopyCommandButton({ command, label }: { command: string; label: string 
   )
 }
 
+function Sha256Chip({ hash, fileName }: { hash: string; fileName: string }) {
+  const [copied, setCopied] = useState(false)
+
+  const onCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(hash)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 1600)
+    } catch {
+      setCopied(false)
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={onCopy}
+      title={`Copy full SHA-256 for ${fileName}`}
+      aria-label={`Copy SHA-256 checksum for ${fileName}`}
+      className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-0.5 font-mono text-[11px] text-[var(--muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
+    >
+      <span>sha256: {formatShortSha256(hash)}</span>
+      {copied ? <CheckIcon size={11} /> : <CopyIcon size={11} />}
+    </button>
+  )
+}
+
 function HomePage() {
-  const [release, setRelease] = useState<LatestRelease>(() => createFallbackRelease())
+  const release = useLoaderData({ from: '__root__' })
   const [platform, setPlatform] = useState<DetectedPlatform>('other')
 
   useEffect(() => {
-    const controller = new AbortController()
     let active = true
-
-    loadLatestRelease(controller.signal).then((data) => {
-      if (active) setRelease(data)
-    })
-
     detectPlatform().then((detected) => {
       if (active) setPlatform(detected)
     })
-
     return () => {
       active = false
-      controller.abort()
     }
   }, [])
 
   const publishedDate = formatReleaseDate(release.publishedAt)
   const hasRealRelease = !release.isFallback
+  const { patch, championCount } = release
+
+  const trustPills = [
+    'Native Rust & GPUI',
+    'No account required',
+    'No overlays or auto-lock',
+    `Patch ${patch}`,
+  ]
+
+  const features = [
+    {
+      icon: LayersIcon,
+      title: `Draft Lab (${championCount} Champions)`,
+      subtitle: 'Offline-first 5v5 draft board & composition analyzer',
+      points: [
+        'Blue vs. Red 5v5 draft board with 10 ban slots, undo/reset, and instant keyboard search.',
+        'Real-time composition analyzer: AD/AP/Hybrid damage split, frontline, engage, peel, hard CC, waveclear, power curve, archetype detection, and gap warnings.',
+        'Smart filters: Best fit, Safe blind, Need AP, Need engage, Tank shred, and My pool.',
+        'Side-by-side champion comparison, comp-impact preview, gameplan summary, and ban advisor.',
+      ],
+    },
+    {
+      icon: CpuIcon,
+      title: 'Match Build & Runes Optimizer',
+      subtitle: `Verified against Patch ${patch} item & rune catalogs`,
+      points: [
+        'Both-teams-aware recommendations tailored to your exact champion, role, allies, and enemy threats.',
+        'Role-accurate starters (Jungle pets, Support World Atlas, lane starters), reactive boots, core items (1–2), early component alerts, situational slots (3–5), and swaps.',
+        'Includes skill order (Lv 1–3 + max order), alternate playstyle variants for flex champs, summoner spells, full rune page + stat shards, and one-click Copy build.',
+      ],
+    },
+    {
+      icon: TerminalIcon,
+      title: 'Player Lookup & Match History',
+      subtitle: 'Across 15 League platforms worldwide',
+      points: [
+        'Search any Riot ID (Name#TAG) across Europe & ME, Americas, and Asia & Pacific servers.',
+        'Ranked Solo/Duo & Flex cards, role distribution, recent form, champion pool breakdown, and pinned Favorite players.',
+        'Expand any match for a full 10-player scoreboard with damage leaders, KDA, CS, vision, gold, and team objectives (towers, dragons, barons).',
+        'Connects directly to Draft Lab via My pool with local disk and Cloudflare edge caching to respect Riot rate limits.',
+      ],
+    },
+    {
+      icon: RadioIcon,
+      title: 'Opt-In Read-Only League Client Sync',
+      subtitle: 'Off by default · Settings → League Client → Live sync',
+      points: [
+        'Reads only the local Champ Select session (GET /lol-champ-select/v1/session) to mirror your side, role, picks, bans, and active build champion live.',
+        'Strictly compliant: zero auto-pick, zero auto-ban, zero auto-lock, zero in-game overlays, and zero hidden lobby teammate or enemy scouting.',
+      ],
+    },
+  ]
+
+  const howItWorks = [
+    {
+      step: '01',
+      title: 'Offline-First Engine',
+      description: `All ${championCount} champions, composition rules, draft filters, and verified Patch ${patch} item and rune catalogs run natively in Rust & GPUI on your machine with zero login required.`,
+    },
+    {
+      step: '02',
+      title: 'Private Proxy Architecture',
+      description:
+        'Optional Player Lookup and Meta Build Sync route through a private Cloudflare Worker proxy with edge and local disk caching. The desktop binary never ships a Riot API key.',
+    },
+    {
+      step: '03',
+      title: 'Riot Policy Aligned',
+      description:
+        'No overlays, memory hooks, automation, or anonymized lobby scouting. Optional LCU live sync is opt-in and strictly read-only on Champ Select picks, bans, and roles.',
+      link: { to: '/compliance' as const, label: 'Read Fair Play & API Compliance' },
+    },
+  ]
+
+  const faqItems = [
+    {
+      question: 'Does Chercio auto-pick, auto-ban, or use overlays?',
+      answer:
+        'No. Chercio is strictly manual and read-only. It never clicks for you, never locks champions or bans, never injects into the game client, and never draws in-game overlays.',
+    },
+    {
+      question: 'Is my Riot account login required?',
+      answer: `No. Draft Lab and the bundled Patch ${patch} catalog work completely offline with zero account or login required. Player Lookup only asks for a public Riot ID (Name#TAG) when you choose to search one.`,
+    },
+    {
+      question: 'Why does macOS Gatekeeper or Windows SmartScreen warn on first launch?',
+      answer:
+        'Chercio builds are currently unsigned open-source binaries, so operating systems show a standard first-launch prompt. On macOS: right-click Chercio.app → Open (or run `xattr -cr /Applications/Chercio.app` in Terminal). On Windows: click More info → Run anyway.',
+      commands: [
+        { label: 'macOS Terminal (optional)', cmd: 'xattr -cr /Applications/Chercio.app' },
+      ],
+    },
+    {
+      question: 'How do I verify my download?',
+      answer:
+        'Download SHA256SUMS.txt from the same release on GitHub and compare it with your file’s checksum using shasum on macOS or Get-FileHash in PowerShell on Windows.',
+      commands: [
+        { label: 'macOS', cmd: 'shasum -a 256 Chercio-*.dmg' },
+        { label: 'Windows PowerShell', cmd: 'Get-FileHash -Algorithm SHA256 .\\Chercio-*.exe' },
+      ],
+    },
+    {
+      question: 'Can Chercio reveal hidden teammates in Ranked Champ Select?',
+      answer:
+        'Never. The optional read-only LCU sync only reads champion picks, bans, side, and role from /lol-champ-select/v1/session in memory and ignores all player identity fields.',
+    },
+  ]
 
   const primaryCta = (() => {
     if (platform === 'macos-arm64') {
@@ -273,7 +289,7 @@ function HomePage() {
               style={{ backgroundColor: 'var(--brand-spark)' }}
               aria-hidden="true"
             />
-            <span>Patch 16.24.1 · Open Source Desktop App</span>
+            <span>Patch {patch} · Open Source Desktop App</span>
           </div>
 
           <h1 className="mt-6 text-4xl font-semibold tracking-tight text-[var(--text)] sm:text-5xl lg:text-6xl">
@@ -336,7 +352,7 @@ function HomePage() {
             aria-label="Key product guarantees"
             className="mt-7 flex flex-wrap items-center justify-center gap-2"
           >
-            {TRUST_PILLS.map((pill) => (
+            {trustPills.map((pill) => (
               <li
                 key={pill}
                 className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs text-[var(--muted)]"
@@ -348,7 +364,7 @@ function HomePage() {
         </div>
 
         <div className="mt-12 sm:mt-14">
-          <AppPreview />
+          <AppPreview patch={patch} championCount={championCount} />
         </div>
       </section>
 
@@ -376,7 +392,7 @@ function HomePage() {
           </div>
 
           <div className="mt-10 grid gap-4 md:grid-cols-2">
-            {FEATURES.map((feature) => {
+            {features.map((feature) => {
               const Icon = feature.icon
               return (
                 <article
@@ -440,7 +456,7 @@ function HomePage() {
           </div>
 
           <div className="mt-8 grid gap-6 md:grid-cols-3">
-            {HOW_IT_WORKS.map((item) => (
+            {howItWorks.map((item) => (
               <div
                 key={item.step}
                 className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-5"
@@ -519,10 +535,15 @@ function HomePage() {
                       {item.title}
                     </h3>
                     <p className="mt-0.5 text-xs text-[var(--muted)]">{item.detail}</p>
-                    <p className="mt-1.5 truncate font-mono text-xs text-[var(--muted)]">
-                      {item.primary.name}
-                      {sizeLabel ? ` · ${sizeLabel}` : ''}
-                    </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <p className="truncate font-mono text-xs text-[var(--muted)]">
+                        {item.primary.name}
+                        {sizeLabel ? ` · ${sizeLabel}` : ''}
+                      </p>
+                      {item.primary.sha256 ? (
+                        <Sha256Chip hash={item.primary.sha256} fileName={item.primary.name} />
+                      ) : null}
+                    </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     {item.secondary ? (
@@ -598,7 +619,7 @@ function HomePage() {
           </h2>
 
           <div className="mt-8 divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)]">
-            {FAQ_ITEMS.map((item) => (
+            {faqItems.map((item) => (
               <details key={item.question} className="group">
                 <summary className="flex cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)]">
                   <span>{item.question}</span>

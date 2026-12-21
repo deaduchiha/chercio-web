@@ -1,4 +1,4 @@
-import { Link, createFileRoute } from '@tanstack/react-router'
+import { Link, createFileRoute, useLoaderData } from '@tanstack/react-router'
 
 import { ArrowUpRightIcon } from '#/components/BrandIcons'
 
@@ -17,6 +17,8 @@ export const Route = createFileRoute('/privacy')({
 })
 
 function PrivacyPage() {
+  const { patch } = useLoaderData({ from: '__root__' })
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
       <p className="font-mono text-xs uppercase tracking-wider text-[var(--muted)]">Privacy</p>
@@ -92,7 +94,7 @@ function PrivacyPage() {
           <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
             When you manually use Player Lookup or Meta Build Sync, requests go through the
             user-configured Cloudflare Worker proxy. The desktop application never ships a Riot API
-            key. The Draft Lab and bundled Patch 16.24.1 item and rune catalogs operate completely
+            key. The Draft Lab and bundled Patch {patch} item and rune catalogs operate completely
             offline without contacting any proxy server.
           </p>
         </section>

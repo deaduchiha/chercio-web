@@ -56,18 +56,19 @@ const COMP_METRICS = [
   { label: 'Waveclear', level: 'High', bars: 4 },
 ]
 
-const COPY_BUILD_TEXT = [
-  'Chercio Build Summary — Orianna (MID) · Patch 16.24.1',
-  'Matchup: vs. Sylas / Vi / Nautilus',
-  'Starter: Doran’s Ring + 2x Health Potion',
-  'Boots: Sorcerer’s Shoes (or Mercury’s Treads vs heavy CC)',
-  'Core 1–2: Blackfire Torch -> Seraph’s Embrace',
-  'Early Alert: Oblivion Orb (800g anti-heal vs Sylas)',
-  'Situational 3–5: Zhonya’s Hourglass, Cryptbloom, Rabadon’s Deathcap',
-  'Skills: Q -> W -> E | Max Q > W > E',
-  'Spells: Flash + Teleport',
-  'Runes: Phase Rush / Manaflow Band / Transcendence / Scorch | Presence of Mind / Cut Down | AH / Adaptive / Scaling HP',
-].join('\n')
+const buildCopyText = (patch: string) =>
+  [
+    `Chercio Build Summary — Orianna (MID) · Patch ${patch}`,
+    'Matchup: vs. Sylas / Vi / Nautilus',
+    'Starter: Doran’s Ring + 2x Health Potion',
+    'Boots: Sorcerer’s Shoes (or Mercury’s Treads vs heavy CC)',
+    'Core 1–2: Blackfire Torch -> Seraph’s Embrace',
+    'Early Alert: Oblivion Orb (800g anti-heal vs Sylas)',
+    'Situational 3–5: Zhonya’s Hourglass, Cryptbloom, Rabadon’s Deathcap',
+    'Skills: Q -> W -> E | Max Q > W > E',
+    'Spells: Flash + Teleport',
+    'Runes: Phase Rush / Manaflow Band / Transcendence / Scorch | Presence of Mind / Cut Down | AH / Adaptive / Scaling HP',
+  ].join('\n')
 
 const SCOREBOARD_BLUE = [
   { name: 'Ornn', role: 'TOP', kda: '2/3/11', cs: 198, dmg: '19.4k', gold: '11.2k', vision: 24 },
@@ -85,7 +86,13 @@ const SCOREBOARD_RED = [
   { name: 'Nautilus', role: 'SUP', kda: '1/4/9', cs: 42, dmg: '9.0k', gold: '8.7k', vision: 57 },
 ]
 
-export function AppPreview() {
+export function AppPreview({
+  patch,
+  championCount,
+}: {
+  patch: string
+  championCount: number
+}) {
   const { theme } = useTheme()
   const [previewTheme, setPreviewTheme] = useState<Theme>(theme)
   const [activeTab, setActiveTab] = useState<PreviewTab>('draft')
@@ -114,7 +121,7 @@ export function AppPreview() {
 
   const handleCopyBuild = async () => {
     try {
-      await navigator.clipboard.writeText(COPY_BUILD_TEXT)
+      await navigator.clipboard.writeText(buildCopyText(patch))
       setCopied(true)
       window.setTimeout(() => setCopied(false), 1800)
     } catch {
@@ -140,7 +147,7 @@ export function AppPreview() {
             <ChercioSymbol size={16} />
             <span className="text-xs font-semibold tracking-tight">Chercio</span>
             <span className="hidden rounded border border-[var(--border)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--muted)] sm:inline-block">
-              Patch 16.24.1
+              Patch {patch}
             </span>
           </div>
         </div>
@@ -218,7 +225,7 @@ export function AppPreview() {
                   ))}
                 </div>
                 <span className="font-mono text-[10px] text-[var(--muted)]">
-                  Offline · 173 Champions
+                  Offline · {championCount} Champions
                 </span>
               </div>
 
@@ -467,7 +474,7 @@ export function AppPreview() {
                   <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
                     Rune Page & Shards
                   </p>
-                  <span className="font-mono text-[10px] text-[var(--muted)]">Patch 16.24.1</span>
+                  <span className="font-mono text-[10px] text-[var(--muted)]">Patch {patch}</span>
                 </div>
                 <div className="mt-2.5 space-y-2 text-xs">
                   <div>

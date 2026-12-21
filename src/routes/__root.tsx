@@ -3,10 +3,13 @@ import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 
 import { SiteLayout } from '#/components/SiteLayout'
+import { getLatestRelease } from '#/lib/release-server'
 import { THEME_INIT_SCRIPT, ThemeProvider } from '#/lib/theme'
 import appCss from '../styles.css?url'
 
 export const Route = createRootRoute({
+  loader: () => getLatestRelease(),
+  staleTime: 5 * 60 * 1000,
   head: () => ({
     meta: [
       { charSet: 'utf-8' },

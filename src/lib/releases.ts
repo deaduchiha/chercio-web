@@ -1,19 +1,26 @@
-export const GITHUB_REPO_URL = 'https://github.com/deaduchiha/chercio'
-export const RELEASES_FALLBACK_URL = 'https://github.com/deaduchiha/chercio/releases/latest'
-export const RELEASES_API_URL = 'https://api.github.com/repos/deaduchiha/chercio/releases/latest'
+export const GITHUB_REPO = 'deaduchiha/chercio'
+export const GITHUB_REPO_URL = `https://github.com/${GITHUB_REPO}`
+export const RELEASES_FALLBACK_URL = `${GITHUB_REPO_URL}/releases/latest`
+export const RELEASE_MANIFEST_URL = `${GITHUB_REPO_URL}/releases/latest/download/release-manifest.json`
+export const RELEASES_API_URL = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`
 
-const CACHE_KEY = 'chercio-latest-release'
-const CACHE_TTL_MS = 5 * 60 * 1000
+export const DEFAULT_PATCH = '16.24.1'
+export const DEFAULT_CHAMPION_COUNT = 173
+
+export type ReleaseSource = 'manifest' | 'github-api' | 'fallback'
 
 export interface ReleaseAssetInfo {
-  url: string
   name: string
+  url: string
   sizeBytes: number | null
+  sha256: string | null
 }
 
 export interface LatestRelease {
   version: string
   publishedAt: string | null
+  patch: string
+  championCount: number
   releaseUrl: string
   macosArm64Dmg: ReleaseAssetInfo
   macosArm64Zip: ReleaseAssetInfo
@@ -22,32 +29,39 @@ export interface LatestRelease {
   windowsSetup: ReleaseAssetInfo
   windowsZip: ReleaseAssetInfo
   checksums: ReleaseAssetInfo
+  source: ReleaseSource
   isFallback: boolean
 }
 
-interface GitHubAsset {
-  name?: unknown
-  browser_download_url?: unknown
-  size?: unknown
+const SHA256_DIGEST_RE = /^sha256:([a-f0-9]{64})$/i
+const SHA256_HEX_RE = /^[a-f0-9]{64}$/i
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-interface GitHubReleaseResponse {
-  tag_name?: unknown
-  published_at?: unknown
-  html_url?: unknown
-  assets?: unknown
+function asNonEmptyString(value: unknown): string | null {
+  return typeof value === 'string' && value.trim().length > 0 ? value.trim() : null
 }
 
-interface CachedReleasePayload {
-  timestamp: number
-  data: LatestRelease
+function asPositiveNumber(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null
+}
+
+function asSha256(value: unknown): string | null {
+  const str = asNonEmptyString(value)
+  if (!str) return null
+  if (SHA256_HEX_RE.test(str)) return str.toLowerCase()
+  const digestMatch = SHA256_DIGEST_RE.exec(str)
+  return digestMatch ? digestMatch[1].toLowerCase() : null
 }
 
 function fallbackAsset(name: string): ReleaseAssetInfo {
   return {
-    url: RELEASES_FALLBACK_URL,
     name,
+    url: RELEASES_FALLBACK_URL,
     sizeBytes: null,
+    sha256: null,
   }
 }
 
@@ -55,6 +69,8 @@ export function createFallbackRelease(): LatestRelease {
   return {
     version: 'latest',
     publishedAt: null,
+    patch: DEFAULT_PATCH,
+    championCount: DEFAULT_CHAMPION_COUNT,
     releaseUrl: RELEASES_FALLBACK_URL,
     macosArm64Dmg: fallbackAsset('Chercio-<ver>-macos-arm64.dmg'),
     macosArm64Zip: fallbackAsset('Chercio-<ver>-macos-arm64.zip'),
@@ -63,87 +79,103 @@ export function createFallbackRelease(): LatestRelease {
     windowsSetup: fallbackAsset('Chercio-<ver>-windows-x64-setup.exe'),
     windowsZip: fallbackAsset('Chercio-<ver>-windows-x64.zip'),
     checksums: fallbackAsset('SHA256SUMS.txt'),
+    source: 'fallback',
     isFallback: true,
   }
 }
 
-function readCachedRelease(): LatestRelease | null {
-  if (typeof window === 'undefined') return null
-  try {
-    const raw = window.sessionStorage.getItem(CACHE_KEY)
-    if (!raw) return null
-    const parsed = JSON.parse(raw) as CachedReleasePayload
-    if (!parsed || typeof parsed.timestamp !== 'number' || !parsed.data) return null
-    if (Date.now() - parsed.timestamp > CACHE_TTL_MS) return null
-    return parsed.data
-  } catch {
-    return null
+function parseManifestAsset(raw: unknown, fallbackName: string): ReleaseAssetInfo {
+  if (!isRecord(raw)) return fallbackAsset(fallbackName)
+  const name = asNonEmptyString(raw.name)
+  const url = asNonEmptyString(raw.url)
+  if (!name || !url) return fallbackAsset(fallbackName)
+  return {
+    name,
+    url,
+    sizeBytes: asPositiveNumber(raw.size),
+    sha256: asSha256(raw.sha256),
   }
 }
 
-function writeCachedRelease(data: LatestRelease): void {
-  if (typeof window === 'undefined') return
-  try {
-    const payload: CachedReleasePayload = {
-      timestamp: Date.now(),
-      data,
-    }
-    window.sessionStorage.setItem(CACHE_KEY, JSON.stringify(payload))
-  } catch {
-    // Ignore storage errors
+export function parseReleaseManifest(raw: unknown): LatestRelease | null {
+  if (!isRecord(raw) || raw.schema !== 1) return null
+  if (!isRecord(raw.assets)) return null
+
+  const version = asNonEmptyString(raw.tag) ?? asNonEmptyString(raw.version)
+  if (!version) return null
+
+  const verLabel = version.replace(/^v/i, '')
+  const publishedAt = asNonEmptyString(raw.publishedAt)
+  const patch = asNonEmptyString(raw.patch) ?? DEFAULT_PATCH
+  const championCountRaw = raw.championCount
+  const championCount =
+    typeof championCountRaw === 'number' && Number.isInteger(championCountRaw) && championCountRaw > 0
+      ? championCountRaw
+      : DEFAULT_CHAMPION_COUNT
+  const releaseUrl = asNonEmptyString(raw.releaseUrl) ?? RELEASES_FALLBACK_URL
+  const assets = raw.assets
+
+  return {
+    version,
+    publishedAt,
+    patch,
+    championCount,
+    releaseUrl,
+    macosArm64Dmg: parseManifestAsset(assets.macosArm64Dmg, `Chercio-${verLabel}-macos-arm64.dmg`),
+    macosArm64Zip: parseManifestAsset(assets.macosArm64Zip, `Chercio-${verLabel}-macos-arm64.zip`),
+    macosX64Dmg: parseManifestAsset(assets.macosX64Dmg, `Chercio-${verLabel}-macos-x64.dmg`),
+    macosX64Zip: parseManifestAsset(assets.macosX64Zip, `Chercio-${verLabel}-macos-x64.zip`),
+    windowsSetup: parseManifestAsset(assets.windowsSetup, `Chercio-${verLabel}-windows-x64-setup.exe`),
+    windowsZip: parseManifestAsset(assets.windowsZip, `Chercio-${verLabel}-windows-x64.zip`),
+    checksums: parseManifestAsset(assets.checksums, 'SHA256SUMS.txt'),
+    source: 'manifest',
+    isFallback: false,
   }
 }
 
-function findAsset(assets: GitHubAsset[], pattern: RegExp, fallbackName: string): ReleaseAssetInfo {
-  const match = assets.find((asset) => typeof asset.name === 'string' && pattern.test(asset.name))
-  if (match && typeof match.name === 'string' && typeof match.browser_download_url === 'string') {
+function findGitHubAsset(
+  assets: unknown[],
+  pattern: RegExp,
+  fallbackName: string,
+): ReleaseAssetInfo {
+  for (const candidate of assets) {
+    if (!isRecord(candidate)) continue
+    const name = asNonEmptyString(candidate.name)
+    const url = asNonEmptyString(candidate.browser_download_url)
+    if (!name || !url || !pattern.test(name)) continue
     return {
-      url: match.browser_download_url,
-      name: match.name,
-      sizeBytes: typeof match.size === 'number' ? match.size : null,
+      name,
+      url,
+      sizeBytes: asPositiveNumber(candidate.size),
+      sha256: asSha256(candidate.digest),
     }
   }
   return fallbackAsset(fallbackName)
 }
 
-export async function loadLatestRelease(signal?: AbortSignal): Promise<LatestRelease> {
-  const cached = readCachedRelease()
-  if (cached) return cached
+export function parseGitHubRelease(raw: unknown): LatestRelease | null {
+  if (!isRecord(raw)) return null
+  const version = asNonEmptyString(raw.tag_name)
+  if (!version) return null
 
-  try {
-    const res = await fetch(RELEASES_API_URL, {
-      headers: { Accept: 'application/vnd.github+json' },
-      signal,
-    })
-    if (!res.ok) {
-      return createFallbackRelease()
-    }
+  const assets = Array.isArray(raw.assets) ? raw.assets : []
+  const verLabel = version.replace(/^v/i, '')
 
-    const data = (await res.json()) as GitHubReleaseResponse
-    const assets = Array.isArray(data.assets) ? (data.assets as GitHubAsset[]) : []
-    const version = typeof data.tag_name === 'string' && data.tag_name.trim() ? data.tag_name : 'latest'
-    const publishedAt = typeof data.published_at === 'string' ? data.published_at : null
-    const releaseUrl = typeof data.html_url === 'string' ? data.html_url : RELEASES_FALLBACK_URL
-    const verLabel = version.replace(/^v/i, '')
-
-    const release: LatestRelease = {
-      version,
-      publishedAt,
-      releaseUrl,
-      macosArm64Dmg: findAsset(assets, /-macos-arm64\.dmg$/i, `Chercio-${verLabel}-macos-arm64.dmg`),
-      macosArm64Zip: findAsset(assets, /-macos-arm64\.zip$/i, `Chercio-${verLabel}-macos-arm64.zip`),
-      macosX64Dmg: findAsset(assets, /-macos-x64\.dmg$/i, `Chercio-${verLabel}-macos-x64.dmg`),
-      macosX64Zip: findAsset(assets, /-macos-x64\.zip$/i, `Chercio-${verLabel}-macos-x64.zip`),
-      windowsSetup: findAsset(assets, /-windows-x64-setup\.exe$/i, `Chercio-${verLabel}-windows-x64-setup.exe`),
-      windowsZip: findAsset(assets, /-windows-x64\.zip$/i, `Chercio-${verLabel}-windows-x64.zip`),
-      checksums: findAsset(assets, /^SHA256SUMS\.txt$/i, 'SHA256SUMS.txt'),
-      isFallback: false,
-    }
-
-    writeCachedRelease(release)
-    return release
-  } catch {
-    return createFallbackRelease()
+  return {
+    version,
+    publishedAt: asNonEmptyString(raw.published_at),
+    patch: DEFAULT_PATCH,
+    championCount: DEFAULT_CHAMPION_COUNT,
+    releaseUrl: asNonEmptyString(raw.html_url) ?? RELEASES_FALLBACK_URL,
+    macosArm64Dmg: findGitHubAsset(assets, /-macos-arm64\.dmg$/i, `Chercio-${verLabel}-macos-arm64.dmg`),
+    macosArm64Zip: findGitHubAsset(assets, /-macos-arm64\.zip$/i, `Chercio-${verLabel}-macos-arm64.zip`),
+    macosX64Dmg: findGitHubAsset(assets, /-macos-x64\.dmg$/i, `Chercio-${verLabel}-macos-x64.dmg`),
+    macosX64Zip: findGitHubAsset(assets, /-macos-x64\.zip$/i, `Chercio-${verLabel}-macos-x64.zip`),
+    windowsSetup: findGitHubAsset(assets, /-windows-x64-setup\.exe$/i, `Chercio-${verLabel}-windows-x64-setup.exe`),
+    windowsZip: findGitHubAsset(assets, /-windows-x64\.zip$/i, `Chercio-${verLabel}-windows-x64.zip`),
+    checksums: findGitHubAsset(assets, /^SHA256SUMS\.txt$/i, 'SHA256SUMS.txt'),
+    source: 'github-api',
+    isFallback: false,
   }
 }
 
@@ -166,4 +198,9 @@ export function formatReleaseDate(iso: string | null): string | null {
     month: 'short',
     day: 'numeric',
   }).format(date)
+}
+
+export function formatShortSha256(hash: string): string {
+  if (hash.length <= 16) return hash
+  return `${hash.slice(0, 8)}…${hash.slice(-6)}`
 }

@@ -41,5 +41,8 @@ curl -i https://chercio.nikzad.dev/riot.txt
 ## Notes
 
 - Brand source files live in `brand/`; web-facing assets are copied into `public/`.
-- Dynamic release links fetch from `https://api.github.com/repos/deaduchiha/chercio/releases/latest` client-side (cached in `sessionStorage` for 5 minutes) with automatic fallback to `https://github.com/deaduchiha/chercio/releases/latest`.
+- Dynamic release metadata loads server-side via a TanStack Start loader (`src/lib/release-server.ts`) cached for 5 minutes at the Cloudflare edge (`caches.default`) and in-isolate memory:
+  1. **Primary (zero API rate limit):** `https://github.com/deaduchiha/chercio/releases/latest/download/release-manifest.json` (generated automatically on every tag push in `chercio` via `tools/generate-release-manifest.py` with `patch`, `championCount`, asset sizes, URLs, and SHA-256 digests).
+  2. **Automatic fallback:** `https://api.github.com/repos/deaduchiha/chercio/releases/latest` (reads GitHub's `asset.digest` SHA-256 field; supports an optional `GITHUB_TOKEN` Worker secret via `wrangler secret put GITHUB_TOKEN`).
+  3. **Static fallback:** Clean defaults (`16.24.1`, `173`, `releases/latest`) if GitHub is unreachable.
 - Design follows **Pure Monochrome Chrome + Signal Spark** (`#09090B` dark default, `#FFFFFF` light toggle, `--brand-spark` reserved strictly for the Rift Split logo arm and single hero status dot).
