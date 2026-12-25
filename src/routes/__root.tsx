@@ -14,28 +14,28 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'Chercio — Draft smarter. Stay offline-first.' },
+      { title: 'Chercio — League of Legends draft companion' },
       {
         name: 'description',
         content:
-          'A lightweight native desktop companion for League of Legends drafting, team-aware builds & runes, and clean player lookup — built in Rust & GPUI.',
+          'Practice League of Legends drafts offline, compare your champion pool and plan matchup-specific builds and runes on macOS and Windows.',
       },
       { name: 'theme-color', content: '#09090B' },
-      { property: 'og:title', content: 'Chercio — Draft smarter. Stay offline-first.' },
+      { property: 'og:title', content: 'Chercio — League of Legends draft companion' },
       {
         property: 'og:description',
         content:
-          'A lightweight native desktop companion for League of Legends drafting, team-aware builds & runes, and clean player lookup — built in Rust & GPUI.',
+          'Practice League of Legends drafts offline, compare your champion pool and plan matchup-specific builds and runes on macOS and Windows.',
       },
       { property: 'og:type', content: 'website' },
       { property: 'og:url', content: 'https://chercio.nikzad.dev' },
       { property: 'og:image', content: 'https://chercio.nikzad.dev/chercio-app-icon-512.png' },
       { name: 'twitter:card', content: 'summary' },
-      { name: 'twitter:title', content: 'Chercio — Draft smarter. Stay offline-first.' },
+      { name: 'twitter:title', content: 'Chercio — League of Legends draft companion' },
       {
         name: 'twitter:description',
         content:
-          'A lightweight native desktop companion for League of Legends drafting, team-aware builds & runes, and clean player lookup — built in Rust & GPUI.',
+          'Practice League of Legends drafts offline, compare your champion pool and plan matchup-specific builds and runes on macOS and Windows.',
       },
     ],
     links: [

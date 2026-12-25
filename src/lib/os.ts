@@ -68,7 +68,7 @@ export async function detectPlatform(): Promise<DetectedPlatform> {
     if (webglArch === 'x64') return 'macos-x64'
     if (webglArch === 'arm64') return 'macos-arm64'
 
-    return 'macos-arm64'
+    return 'other'
   }
 
   return 'other'
