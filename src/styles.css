@@ -3,42 +3,68 @@
 :root,
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg: #09090b;
-  --surface: #111114;
-  --surface-hover: #1c1c21;
-  --elevated: #16161a;
-  --border: #26262c;
-  --divider: #1e1e24;
-  --text: #fafafa;
-  --muted: #94949e;
-  --accent-fill: #fafafa;
-  --accent-hover: #e4e4e7;
-  --accent-text: #09090b;
-  --brand-spark: #ff4d2e;
-  --blue: #6ea8fe;
-  --red: #f0717e;
-  --creator-mark: #b6d6ad;
+  --bg: #14161a;
+  --surface: #1b1e24;
+  --surface-hover: #242830;
+  --elevated: #21252d;
+  --border: #2d323c;
+  --divider: #252a33;
+  --text: #e4e7ee;
+  --muted: #9aa2b1;
+  --accent: #d8dde8;
+  --accent-fill: #323946;
+  --accent-hover: #3e4757;
+  --accent-text: #f2f4f8;
+  --accent-soft: #242933;
+  --accent-border: #464f60;
+  --primary-fill: #c2462d;
+  --primary-hover: #ad3b24;
+  --primary-text: #fcfaf8;
+  --primary-soft: #271c1a;
+  --primary-border: #5e342c;
+  --brand-spark: #e6725a;
+  --blue: #7aaef2;
+  --blue-soft: #182230;
+  --blue-border: #2b3e5a;
+  --red: #e3848f;
+  --red-soft: #281b1e;
+  --red-border: #523037;
+  --creator-mark: #a9c9a1;
+  --scrim: rgba(10, 12, 16, 0.72);
   --font-sans: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 [data-theme='light'] {
   color-scheme: light;
-  --bg: #ffffff;
-  --surface: #f7f7f8;
-  --surface-hover: #ededf0;
-  --elevated: #ffffff;
-  --border: #e4e4e7;
-  --divider: #ededf0;
-  --text: #09090b;
-  --muted: #64646e;
-  --accent-fill: #09090b;
-  --accent-hover: #27272a;
-  --accent-text: #ffffff;
-  --brand-spark: #d93016;
-  --blue: #2563eb;
-  --red: #c92a42;
-  --creator-mark: #36573e;
+  --bg: #eceae4;
+  --surface: #f5f3ee;
+  --surface-hover: #e5e2da;
+  --elevated: #f9f8f4;
+  --border: #d6d2c8;
+  --divider: #dfdcd3;
+  --text: #23211e;
+  --muted: #5e5a53;
+  --accent: #292724;
+  --accent-fill: #34322e;
+  --accent-hover: #47443e;
+  --accent-text: #f8f7f3;
+  --accent-soft: #e3e0d7;
+  --accent-border: #c4bfb3;
+  --primary-fill: #bf452c;
+  --primary-hover: #a63922;
+  --primary-text: #fdfbfa;
+  --primary-soft: #f3e4df;
+  --primary-border: #dcb5a9;
+  --brand-spark: #b23b23;
+  --blue: #2a5cb8;
+  --blue-soft: #e5ecf6;
+  --blue-border: #bdcee9;
+  --red: #b3384a;
+  --red-soft: #f4e6e8;
+  --red-border: #dfb8be;
+  --creator-mark: #365942;
+  --scrim: rgba(28, 26, 23, 0.56);
 }
 
 *,
@@ -88,8 +114,8 @@ pre,
   z-index: 100;
   padding: 0.625rem 1rem;
   border-radius: 0.5rem;
-  background-color: var(--accent-fill);
-  color: var(--accent-text);
+  background-color: var(--primary-fill);
+  color: var(--primary-text);
   font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
@@ -162,10 +188,21 @@ header nav a {
   background:
     radial-gradient(ellipse 52% 54% at 50% 25%, var(--bg) 32%, transparent 98%),
     url(/ember.svg) center/100% 100%,
-    radial-gradient(ellipse 75% 40% at 50% 60%, #ff460d55, transparent),
-    linear-gradient(transparent 12%, #ff410b19 54%, transparent);
+    radial-gradient(
+      ellipse 75% 40% at 50% 60%,
+      color-mix(in srgb, var(--primary-fill) 24%, transparent),
+      transparent
+    ),
+    linear-gradient(
+      transparent 12%,
+      color-mix(in srgb, var(--primary-fill) 8%, transparent) 54%,
+      transparent
+    );
   mask-image: linear-gradient(transparent, black 22%, black 68%, transparent);
   animation: drift 4s ease-out both;
+}
+[data-theme='light'] .waves {
+  opacity: 0.45;
 }
 @keyframes drift {
   from {
@@ -207,7 +244,7 @@ header nav a {
   height: 6px;
   border-radius: 50%;
   background: var(--brand-spark);
-  box-shadow: 0 0 10px #ff552f;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--brand-spark) 55%, transparent);
 }
 .patch span,
 .patch svg {
@@ -224,13 +261,13 @@ header nav a {
 .pitch em {
   font-style: normal;
   color: var(--brand-spark);
-  background: linear-gradient(110deg, #ff8046, var(--brand-spark) 68%);
+  background: linear-gradient(110deg, var(--brand-spark), var(--primary-fill) 78%);
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 .pitch p,
 .showcase p {
-  max-width: 560px;
+  max-width: 580px;
   margin: auto;
   color: color-mix(in srgb, var(--text) 32%, var(--muted));
   font-size: clamp(16px, 1.4vw, 19px);
@@ -250,12 +287,18 @@ header nav a {
   font-size: 15px;
   font-weight: 550;
   padding: 13px 22px;
-  transition: transform 0.2s;
+  transition: transform 0.2s, background-color 0.2s;
+}
+.actions a:hover {
+  background: var(--surface-hover);
 }
 .actions a:first-child {
-  background: var(--accent-fill);
-  color: var(--accent-text);
+  background: var(--primary-fill);
+  color: var(--primary-text);
   border-color: transparent;
+}
+.actions a:first-child:hover {
+  background: var(--primary-hover);
 }
 .actions a:hover,
 .patch:hover {
@@ -273,7 +316,7 @@ header nav a {
 .switcher {
   padding: 5px;
   border: 1px solid var(--border);
-  background: var(--bg);
+  background: var(--surface);
   border-radius: 15px;
   gap: 2px;
   margin-bottom: 22px;
@@ -285,14 +328,15 @@ header nav a {
   cursor: pointer;
   font-size: 14px;
   font-weight: 500;
+  transition: background-color 0.15s, color 0.15s;
 }
 .switcher button:hover {
   color: var(--text);
 }
 .switcher button[aria-pressed='true'] {
-  background: var(--surface-hover);
-  color: var(--text);
-  box-shadow: inset 0 0 0 1px var(--border);
+  background: var(--accent-fill);
+  color: var(--accent-text);
+  box-shadow: inset 0 0 0 1px var(--accent-border);
 }
 .switcher button[aria-pressed='true'] svg {
   color: var(--brand-spark);
@@ -304,9 +348,9 @@ header nav a {
   cursor: zoom-in;
   padding: 7px;
   border-radius: 22px;
-  background: #8882;
-  border: 1px solid #9995;
-  box-shadow: 0 24px 60px #0003;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 24px 60px color-mix(in srgb, var(--scrim) 45%, transparent);
 }
 .frame img {
   border-radius: 15px;
@@ -318,9 +362,11 @@ header nav a {
   right: 24px;
   padding: 10px;
   border-radius: 50%;
-  color: white;
-  background: #29292f;
+  color: var(--text);
+  background: var(--elevated);
+  border: 1px solid var(--border);
   opacity: 0;
+  transition: opacity 0.15s;
 }
 .frame:is(:hover, :focus-visible) span {
   opacity: 1;
@@ -334,23 +380,36 @@ header nav a {
   margin: auto;
   max-width: 98vw;
   background: transparent;
-  color: white;
+  color: var(--text);
 }
 .showcase dialog::backdrop {
-  background: #000d;
+  background: var(--scrim);
+  backdrop-filter: blur(4px);
 }
 .showcase dialog button {
-  display: block;
-  margin-left: auto;
-  padding: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  float: right;
+  margin-bottom: 10px;
+  padding: 9px;
   cursor: pointer;
+  color: var(--text);
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+}
+.showcase dialog button:hover {
+  background: var(--surface-hover);
 }
 .showcase dialog div {
+  clear: both;
   overflow: auto;
 }
 .showcase dialog img {
   min-width: 880px;
   width: min(96vw, 135vh);
+  border-radius: 12px;
 }
 body:has(dialog[open]) {
   overflow: hidden;
@@ -392,6 +451,9 @@ body:has(dialog[open]) {
       150% 100%,
       auto,
       auto;
+  }
+  [data-theme='light'] .waves {
+    opacity: 0.35;
   }
   .frame {
     padding: 3px;

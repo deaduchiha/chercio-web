@@ -9,7 +9,7 @@ export const Route = createFileRoute('/privacy')({
       {
         name: 'description',
         content:
-          'Privacy Policy for Chercio: zero accounts, zero tracking, zero cookies, local-only storage in ~/.chercio/, and opt-in read-only League Client sync.',
+          'Privacy Policy for Chercio: zero accounts, zero tracking, zero cookies, local-only storage in ~/.chercio/, and read-only League Client sync.',
       },
     ],
   }),
@@ -40,9 +40,8 @@ function PrivacyPage() {
             networks, third-party trackers, telemetry beacons, or analytics cookies. On this website,
             your browser&apos;s <code className="text-[var(--text)]">localStorage</code> stores
             only your light/dark theme preference (
-            <code className="text-[var(--text)]">chercio-theme</code>), and{' '}
-            <code className="text-[var(--text)]">sessionStorage</code> briefly caches the public
-            GitHub Releases API response to avoid hitting anonymous rate limits.
+            <code className="text-[var(--text)]">chercio-theme</code>). Release metadata is
+            fetched server-side and cached briefly at the edge.
           </p>
         </section>
 
@@ -61,8 +60,8 @@ function PrivacyPage() {
                 aria-hidden="true"
               />
               <span>
-                App preferences (theme, default server platform, optional proxy URL, and the
-                opt-in League Client live sync toggle).
+                App preferences (theme, font size, default server platform, and optional proxy
+                URL).
               </span>
             </li>
             <li className="flex gap-2.5">
@@ -101,12 +100,11 @@ function PrivacyPage() {
 
         <section>
           <h2 className="text-lg font-semibold text-[var(--text)]">
-            Optional League Client (LCU) Sync
+            Read-Only League Client (LCU) Sync &amp; Manual Import
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
-            League Client live sync is <strong className="font-medium text-[var(--text)]">off by default</strong>.
-            If you explicitly opt in under{' '}
-            <code className="text-[var(--text)]">Settings → League Client → Live sync</code>:
+            Chercio automatically watches locally for League of Legends when open and connects only
+            to your local machine at <code className="text-[var(--text)]">127.0.0.1</code>:
           </p>
           <ul className="mt-3 space-y-2 text-sm leading-relaxed text-[var(--muted)]">
             <li className="flex gap-2.5">
@@ -115,8 +113,9 @@ function PrivacyPage() {
                 aria-hidden="true"
               />
               <span>
-                Chercio connects only to your local machine at{' '}
-                <code className="text-[var(--text)]">127.0.0.1</code> and reads{' '}
+                Read-only background sync calls{' '}
+                <code className="text-[var(--text)]">GET /lol-gameflow/v1/gameflow-phase</code>{' '}
+                and{' '}
                 <code className="text-[var(--text)]">GET /lol-champ-select/v1/session</code> in
                 memory.
               </span>
@@ -127,8 +126,8 @@ function PrivacyPage() {
                 aria-hidden="true"
               />
               <span>
-                It never reads or stores summoner names, PUUIDs, Riot IDs, chat logs, or lockfile
-                passwords.
+                It never reads or stores teammate/opponent summoner names, PUUIDs, Riot IDs, chat
+                logs, or lockfile passwords, and never transmits LCU data to any external server.
               </span>
             </li>
             <li className="flex gap-2.5">
@@ -137,10 +136,22 @@ function PrivacyPage() {
                 aria-hidden="true"
               />
               <span>
-                It never transmits any League Client session data to any external server.
+                When you explicitly click <strong className="font-medium text-[var(--text)]">Import to LoL</strong>,
+                Chercio writes only your selected rune page, item set, or Champ Select summoner
+                spells to your local League Client.
               </span>
             </li>
           </ul>
+        </section>
+
+        <section>
+          <h2 className="text-lg font-semibold text-[var(--text)]">Automatic Update Checks</h2>
+          <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+            On launch, the desktop app checks public GitHub Releases (
+            <code className="text-[var(--text)]">release-manifest.json</code>) to notify you of
+            newer versions. When you choose to update, Chercio downloads the matching installer
+            directly from GitHub and verifies its SHA-256 checksum locally before installing.
+          </p>
         </section>
 
         <section>

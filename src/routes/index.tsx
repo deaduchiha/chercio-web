@@ -103,7 +103,7 @@ function HomePage() {
     {
       question: 'Does Chercio auto-pick, auto-ban, or use overlays?',
       answer:
-        'No. Chercio is strictly manual and read-only. It never clicks for you, never locks champions or bans, never injects into the game client, and never draws in-game overlays.',
+        'No. Chercio never auto-picks, auto-bans, auto-locks, injects into the game, or draws in-game overlays. Its background League Client sync is strictly read-only, and importing runes, item sets, or summoner spells only runs when you click Import to LoL.',
     },
     {
       question: 'Is my Riot account login required?',
@@ -111,13 +111,17 @@ function HomePage() {
     },
     {
       question: 'What works offline?',
-      answer:
-        'You can practice drafts, manage your champion pool and plan builds and runes using the bundled data. Player Lookup needs internet access and a proxy URL in Settings.',
+      answer: `Draft Lab, Champion Pool, and matchup-adapted builds, runes & summoner spells all work offline using bundled Patch ${patch} data. Player Lookup (via your configured proxy) and in-app update checks require internet access.`,
     },
     {
       question: 'What does a draft score mean?',
       answer:
         'It measures how well a pick fits your draft based on team composition, counters, synergy and the meta. A score of 73 does not mean a 73% chance of winning.',
+    },
+    {
+      question: 'How do updates work?',
+      answer:
+        'Chercio checks for new releases on launch, downloads the matching macOS or Windows build, verifies its SHA-256 checksum, and lets you update and restart in one click.',
     },
     {
       question: 'How do I verify my download?',
@@ -131,7 +135,7 @@ function HomePage() {
     {
       question: 'Can Chercio reveal hidden teammates in Ranked Champ Select?',
       answer:
-        'Never. The optional read-only LCU sync only reads champion picks, bans, side, and role from /lol-champ-select/v1/session in memory and ignores all player identity fields.',
+        'Never. The always-on local League Client sync only reads champion picks, bans, side and role from /lol-champ-select/v1/session in memory and ignores all player identity fields.',
     },
   ]
 
@@ -206,8 +210,8 @@ function HomePage() {
             Find your <em>next pick.</em>
           </h1>
           <p>
-            Practice League of Legends drafts, compare your mains and tailor builds to your matchup,
-            all offline.
+            Practice League of Legends drafts offline, score your champion pool live and import
+            matchup-adapted builds, runes and spells into League in one click.
           </p>
           <div className="actions">
             <a href={primaryCta.href}>
@@ -311,7 +315,7 @@ function HomePage() {
                         <a
                           href={item.primary.url}
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-fill)] px-4 py-2 text-xs font-semibold text-[var(--accent-text)] no-underline transition-colors hover:bg-[var(--accent-hover)]"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary-fill)] px-4 py-2 text-xs font-semibold text-[var(--primary-text)] no-underline transition-colors hover:bg-[var(--primary-hover)]"
                         >
                           <DownloadIcon size={14} />
                           <span>Download</span>
@@ -321,6 +325,12 @@ function HomePage() {
                   )
                 })}
               </div>
+
+              {/* Auto-Update Note */}
+              <p className="mt-4 text-xs text-[var(--muted)]">
+                Once installed, Chercio checks for updates on launch, verifies SHA-256 checksums,
+                and updates &amp; restarts in one click on macOS and Windows.
+              </p>
 
               {/* Checksum Verification */}
               <div className="mt-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">

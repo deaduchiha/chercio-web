@@ -1,48 +1,52 @@
 import { useRef, useState } from 'react'
 import { Swords, Search, Users, Layers, Maximize2, X } from 'lucide-react'
 
+import { useTheme } from '#/lib/theme'
+
 const screens = [
   {
     title: 'Draft Lab',
     icon: Swords,
     file: 'mains-draft',
     description:
-      'Compare picks against both teams. See how each champion affects synergy, counters and the gaps in your lineup.',
+      'Compare picks across composition, counters, synergy and meta fit. See instant playability verdicts for your Champion Pool mains, hover-aware bans and side-by-side comparisons.',
   },
   {
     title: 'Build & Runes',
     icon: Layers,
     file: 'build',
     description:
-      'Plan your starting items, core build and rune page for the matchup. Check which enemy threats prompted each change.',
+      'Plan matchup-adapted item paths, match priorities, 9-slot rune pages and summoner spells with D/F swap. Import runes, item sets and spells into League in one click.',
   },
   {
     title: 'Player Lookup',
     icon: Search,
     file: 'player',
     description:
-      'Search a Riot ID to review recent matches and frequently played champions. Requires an internet connection and a configured proxy in Settings.',
+      'Search any Riot ID across 15 platforms to review rank, role split, champion pool and expandable 10-player scoreboards. Requires a configured proxy in Settings.',
   },
   {
     title: 'Champion Pool',
     icon: Users,
     file: 'mains',
     description:
-      'Save your mains by role. Draft Lab shows how each one fits the current draft, including synergy and risks.',
+      'Curate up to 10 mains per lane. Draft Lab scores each one live as Great, Good, Risky or Avoid against both teams.',
   },
 ]
 
 export function AppPreview() {
+  const { theme } = useTheme()
   const [selected, select] = useState(0)
   const dialog = useRef<HTMLDialogElement>(null)
   const screen = screens[selected]
+  const src = theme === 'light' ? `/screens/${screen.file}-light.webp` : `/screens/${screen.file}.webp`
   const picture = (
     <img
-      key={screen.file}
-      src={`/screens/${screen.file}.webp`}
+      key={`${screen.file}-${theme}`}
+      src={src}
       width="2400"
       height="1520"
-      alt={`Chercio desktop — ${screen.title}`}
+      alt={`Chercio desktop (${theme} mode) — ${screen.title}`}
     />
   )
   return (
@@ -74,7 +78,7 @@ export function AppPreview() {
         }}
       >
         <button aria-label="Close preview" onClick={() => dialog.current?.close()}>
-          <X />
+          <X size={18} />
         </button>
         <div>{picture}</div>
       </dialog>

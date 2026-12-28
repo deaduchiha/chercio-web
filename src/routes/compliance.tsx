@@ -150,16 +150,24 @@ function CompliancePage() {
 
         <section>
           <h2 className="text-lg font-semibold text-[var(--text)]">
-            Opt-In Read-Only League Client Sync
+            Read-Only League Client Sync &amp; Manual Import
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
-            Local LCU integration is disabled by default and requires explicit opt-in inside{' '}
-            <code className="text-[var(--text)]">Settings → League Client → Live sync</code>. When
-            enabled, it reads only{' '}
+            When League of Legends is open, Chercio automatically reads only{' '}
+            <code className="text-[var(--text)]">GET /lol-gameflow/v1/gameflow-phase</code> and{' '}
             <code className="text-[var(--text)]">GET /lol-champ-select/v1/session</code> on{' '}
             <code className="text-[var(--text)]">127.0.0.1</code> to mirror champion picks, bans,
             side, and role in memory. All player identity fields are ignored, and no session data is
             transmitted off your device.
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">
+            One-click <strong className="font-medium text-[var(--text)]">Import to LoL</strong>{' '}
+            runs only when you explicitly click it and writes your chosen configuration to{' '}
+            <code className="text-[var(--text)]">/lol-perks/v1/pages</code> (rune page),{' '}
+            <code className="text-[var(--text)]">/lol-item-sets/v1/item-sets/&#123;summonerId&#125;/sets</code>{' '}
+            (item set), and{' '}
+            <code className="text-[var(--text)]">/lol-champ-select/v1/session/my-selection</code>{' '}
+            (Champ Select summoner spells). Chercio never auto-picks, auto-bans, or auto-locks.
           </p>
         </section>
 

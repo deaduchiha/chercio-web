@@ -18,14 +18,14 @@ export const Route = createRootRoute({
       {
         name: 'description',
         content:
-          'Practice League of Legends drafts offline, compare your champion pool and plan matchup-specific builds and runes on macOS and Windows.',
+          'Practice League of Legends drafts offline, score your champion pool live and import matchup-adapted builds, runes and spells into League in one click on macOS and Windows.',
       },
-      { name: 'theme-color', content: '#09090B' },
+      { name: 'theme-color', content: '#14161A' },
       { property: 'og:title', content: 'Chercio — League of Legends draft companion' },
       {
         property: 'og:description',
         content:
-          'Practice League of Legends drafts offline, compare your champion pool and plan matchup-specific builds and runes on macOS and Windows.',
+          'Practice League of Legends drafts offline, score your champion pool live and import matchup-adapted builds, runes and spells into League in one click on macOS and Windows.',
       },
       { property: 'og:type', content: 'website' },
       { property: 'og:url', content: 'https://chercio.nikzad.dev' },
@@ -35,7 +35,7 @@ export const Route = createRootRoute({
       {
         name: 'twitter:description',
         content:
-          'Practice League of Legends drafts offline, compare your champion pool and plan matchup-specific builds and runes on macOS and Windows.',
+          'Practice League of Legends drafts offline, score your champion pool live and import matchup-adapted builds, runes and spells into League in one click on macOS and Windows.',
       },
     ],
     links: [

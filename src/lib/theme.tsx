@@ -5,7 +5,7 @@ export type Theme = 'dark' | 'light'
 
 export const THEME_STORAGE_KEY = 'chercio-theme'
 
-export const THEME_INIT_SCRIPT = `(function(){try{var k='${THEME_STORAGE_KEY}';var s=localStorage.getItem(k);var t=(s==='light'||s==='dark')?s:(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='light'?'#FFFFFF':'#09090B');}catch(e){}})();`
+export const THEME_INIT_SCRIPT = `(function(){try{var k='${THEME_STORAGE_KEY}';var s=localStorage.getItem(k);var t=(s==='light'||s==='dark')?s:(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='light'?'#ECEAE4':'#14161A');}catch(e){}})();`
 
 interface ThemeContextValue {
   theme: Theme
@@ -20,7 +20,7 @@ function applyTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme
   const meta = document.querySelector('meta[name="theme-color"]')
   if (meta) {
-    meta.setAttribute('content', theme === 'light' ? '#FFFFFF' : '#09090B')
+    meta.setAttribute('content', theme === 'light' ? '#ECEAE4' : '#14161A')
   }
 }
 
